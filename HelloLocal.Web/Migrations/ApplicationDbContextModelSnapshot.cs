@@ -47,6 +47,24 @@ namespace HelloLocal.Web.Migrations
                     b.ToTable("Bookings");
                 });
 
+            modelBuilder.Entity("HelloLocal.Web.Models.Category", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Categories");
+                });
+
             modelBuilder.Entity("HelloLocal.Web.Models.LocalGuide", b =>
                 {
                     b.Property<int>("Id")
@@ -73,7 +91,42 @@ namespace HelloLocal.Web.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("LocalGuide");
+                    b.ToTable("LocalGuides");
+                });
+
+            modelBuilder.Entity("HelloLocal.Web.Models.Review", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Comment")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime>("CreatedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Rating")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TourExperienceId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TourExperienceId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Reviews");
                 });
 
             modelBuilder.Entity("HelloLocal.Web.Models.TourExperience", b =>
@@ -83,6 +136,9 @@ namespace HelloLocal.Web.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("CategoryId")
+                        .HasColumnType("int");
 
                     b.Property<string>("Description")
                         .IsRequired()
@@ -100,9 +156,11 @@ namespace HelloLocal.Web.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CategoryId");
+
                     b.HasIndex("LocalGuideId");
 
-                    b.ToTable("TourExperience");
+                    b.ToTable("TourExperiences");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
@@ -318,13 +376,38 @@ namespace HelloLocal.Web.Migrations
                     b.Navigation("Experience");
                 });
 
+            modelBuilder.Entity("HelloLocal.Web.Models.Review", b =>
+                {
+                    b.HasOne("HelloLocal.Web.Models.TourExperience", "TourExperience")
+                        .WithMany("Reviews")
+                        .HasForeignKey("TourExperienceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("TourExperience");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("HelloLocal.Web.Models.TourExperience", b =>
                 {
+                    b.HasOne("HelloLocal.Web.Models.Category", "Category")
+                        .WithMany("Experiences")
+                        .HasForeignKey("CategoryId");
+
                     b.HasOne("HelloLocal.Web.Models.LocalGuide", "Guide")
                         .WithMany("Experiences")
                         .HasForeignKey("LocalGuideId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Category");
 
                     b.Navigation("Guide");
                 });
@@ -380,9 +463,19 @@ namespace HelloLocal.Web.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("HelloLocal.Web.Models.Category", b =>
+                {
+                    b.Navigation("Experiences");
+                });
+
             modelBuilder.Entity("HelloLocal.Web.Models.LocalGuide", b =>
                 {
                     b.Navigation("Experiences");
+                });
+
+            modelBuilder.Entity("HelloLocal.Web.Models.TourExperience", b =>
+                {
+                    b.Navigation("Reviews");
                 });
 #pragma warning restore 612, 618
         }

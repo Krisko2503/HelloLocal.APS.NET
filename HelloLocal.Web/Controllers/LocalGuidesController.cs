@@ -17,7 +17,7 @@ public class LocalGuidesController : Controller
     // GET: LOCALGUIDES
     public async Task<IActionResult> Index()    
     {
-        return View(await _context.Guides.ToListAsync());
+        return View(await _context.LocalGuides.ToListAsync());
     }
 
     // GET: LOCALGUIDES/Details/5
@@ -28,7 +28,7 @@ public class LocalGuidesController : Controller
             return NotFound();
         }
 
-        var localguide = await _context.Guides
+        var localguide = await _context.LocalGuides
             .Include(g => g.Experiences)
             .FirstOrDefaultAsync(m => m.Id == id);
         if (localguide == null)
@@ -73,7 +73,7 @@ public class LocalGuidesController : Controller
             return NotFound();
         }
 
-        var localguide = await _context.Guides.FindAsync(id);
+        var localguide = await _context.LocalGuides.FindAsync(id);
         if (localguide == null)
         {
             return NotFound();
@@ -123,7 +123,7 @@ public class LocalGuidesController : Controller
             return NotFound();
         }
 
-        var localguide = await _context.Guides
+        var localguide = await _context.LocalGuides
             .FirstOrDefaultAsync(m => m.Id == id);
         if (localguide == null)
         {
@@ -139,10 +139,10 @@ public class LocalGuidesController : Controller
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> DeleteConfirmed(int? id)
     {
-        var localguide = await _context.Guides.FindAsync(id);
+        var localguide = await _context.LocalGuides.FindAsync(id);
         if (localguide != null)
         {
-            _context.Guides.Remove(localguide);
+            _context.LocalGuides.Remove(localguide);
         }
 
         await _context.SaveChangesAsync();
@@ -151,6 +151,6 @@ public class LocalGuidesController : Controller
 
     private bool LocalGuideExists(int? id)
     {
-        return _context.Guides.Any(e => e.Id == id);
+        return _context.LocalGuides.Any(e => e.Id == id);
     }
 }
