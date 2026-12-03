@@ -6,6 +6,22 @@ namespace HelloLocal.Web.Controllers
 {
     public class HomeController : Controller
     {
+        [Route("Home/StatusCodeError/{statusCode}")]
+        public IActionResult StatusCodeError(int statusCode)
+        {
+            if (statusCode == 404)
+            {
+                return View("NotFound");
+            }
+
+            return View("ServerError");
+        }
+
+        [Route("Home/ServerError")]
+        public IActionResult ServerError()
+        {
+            return View("ServerError");
+        }
         public IActionResult Index()
         {
             return View();
