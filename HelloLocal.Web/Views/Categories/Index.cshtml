@@ -1,0 +1,42 @@
+﻿@model IEnumerable<HelloLocal.Web.Models.Category>
+
+@{
+    ViewData["Title"] = "Categories";
+}
+
+<h2 style="color: #c82a54; font-weight: 800;">Categories</h2>
+
+@if (User.IsInRole("Admin"))
+{
+    <p class="mt-3">
+        <a asp-action="Create" class="btn btn-primary" style="background-color: #c82a54; border: none; font-weight: bold;">Add Category</a>
+    </p>
+}
+
+<table class="table table-striped mt-3">
+    <thead>
+        <tr>
+            <th>Name</th>
+            @if (User.IsInRole("Admin"))
+            {
+                <th class="text-end">Actions</th>
+            }
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Name</td>
+                @if (User.IsInRole("Admin"))
+                {
+                    <td class="text-end">
+                        <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                        </form>
+                    </td>
+                }
+            </tr>
+        }
+    </tbody>
+</table>
