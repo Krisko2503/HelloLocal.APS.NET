@@ -1,147 +1,249 @@
+:root {
+    --brand-primary: #c82a54;
+    --brand-primary-hover: #a82044;
+    --brand-soft: #fdf2f5;
+    --surface-bg: #f8f9fb;
+    --card-bg: #ffffff;
+    --text-main: #1f2937;
+    --text-muted: #6b7280;
+    --border-light: #e5e7eb;
+    --radius-md: 12px;
+    --radius-sm: 8px;
+}
+
 html {
-    height: 100%;
+    font-size: 15px;
+    position: relative;
+    min-height: 100%;
 }
 
 body {
-    margin: 0px;
-    padding: 0px;
-    background-color: #f8f9fa;
-    color: #333333;
-    font-family: Arial, Helvetica, sans-serif;
+    margin-bottom: 70px;
+    background-color: var(--surface-bg);
+    color: var(--text-main);
+    font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
 }
 
-.top_nav_main_container {
-    padding-top: 10px;
-    padding-bottom: 10px;
-    padding-left: 20px;
-    padding-right: 20px;
+.navbar {
+    background-color: var(--card-bg) !important;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+    padding: 0.75rem 1rem;
 }
 
-.the_logo_text_brand {
-    font-size: 24px;
-    color: #c82a54;
+.navbar-brand {
+    font-weight: 800;
+    letter-spacing: -0.3px;
+    color: var(--brand-primary) !important;
+    font-size: 1.35rem;
 }
 
-.main_ul_list_for_links li a {
+.navbar .nav-link {
     font-weight: 500;
-    padding: 10px 15px;
+    color: var(--text-main) !important;
+    border-radius: var(--radius-sm);
+    padding: 0.45rem 0.85rem !important;
+    transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-    .main_ul_list_for_links li a:hover {
-        background-color: #f1f3f5;
-        color: #c82a54;
-        border-radius: 5px;
+    .navbar .nav-link:hover {
+        background-color: var(--brand-soft);
+        color: var(--brand-primary) !important;
     }
 
-
-.main_content_wrapper_div {
-    min-height: 75vh;
-    padding-top: 40px;
-    padding-bottom: 40px;
+main {
+    padding-top: 1rem;
+    padding-bottom: 2rem;
 }
 
-.the_bottom_footer_area {
-    background-color: #212529;
-    color: #adb5bd;
-    padding-top: 25px;
-    padding-bottom: 25px;
-    text-align: center;
+h1, h2, h3 {
+    font-weight: 800;
+    letter-spacing: -0.4px;
+    color: var(--text-main);
 }
 
-    .the_bottom_footer_area a {
-        color: #adb5bd;
-        text-decoration: none;
+.brand-text {
+    color: var(--brand-primary) !important;
+}
+
+.btn {
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    padding: 0.5rem 1.1rem;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.2s ease;
+}
+
+    .btn:active {
+        transform: scale(0.98);
     }
 
-        .the_bottom_footer_area a:hover {
-            color: #ffffff;
-        }
-
-
-.first_info_box_container {
-    background-color: #ffffff;
-    border-radius: 10px;
-    border: 1px solid #eaeaea;
-    padding: 25px;
-}
-
-    .first_info_box_container:hover {
-        border-color: #c82a54;
-    }
-
-.second_box_for_routes {
-    background-color: #ffffff;
-    border-radius: 10px;
-    border: 1px solid #eaeaea;
-    padding: 25px;
-}
-
-    .second_box_for_routes:hover {
-        border-color: #c82a54;
-    }
-
-.single_guide_card_box {
-    background-color: #ffffff;
-    border-radius: 10px;
-    border: 1px solid #eaeaea;
-    padding: 25px;
-    margin-bottom: 20px;
-}
-
-.single_tour_card_item {
-    background-color: #ffffff;
-    border-radius: 10px;
-    border: 1px solid #eaeaea;
-    padding: 25px;
-    margin-bottom: 20px;
-}
-
-.big_red_search_button {
-    background-color: #c82a54;
+.btn-brand,
+.btn-primary {
+    background-color: var(--brand-primary);
+    border-color: var(--brand-primary);
     color: #ffffff;
-    border: 0px;
-    padding-top: 10px;
-    padding-bottom: 10px;
-    padding-left: 20px;
-    padding-right: 20px;
-    border-radius: 5px;
 }
 
-    .big_red_search_button:hover {
-        background-color: #a01f40;
+    .btn-brand:hover,
+    .btn-primary:hover,
+    .btn-brand:focus,
+    .btn-primary:focus {
+        background-color: var(--brand-primary-hover);
+        border-color: var(--brand-primary-hover);
+        color: #ffffff;
+        box-shadow: 0 4px 12px rgba(200, 42, 84, 0.25);
+    }
+
+.btn-outline-dark {
+    border-color: var(--border-light);
+    color: var(--text-main);
+}
+
+    .btn-outline-dark:hover {
+        background-color: var(--brand-primary);
+        border-color: var(--brand-primary);
         color: #ffffff;
     }
 
-.btn-success {
-    background-color: #10b981;
+.card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-md);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+}
+
+.tour-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+    .tour-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.09) !important;
+    }
+
+.table {
+    background-color: var(--card-bg);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+    .table thead th {
+        background-color: #f3f4f6;
+        color: var(--text-muted);
+        font-size: 0.82rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-weight: 700;
+        border-bottom: 1px solid var(--border-light);
+        padding: 0.9rem 1rem;
+    }
+
+    .table tbody td {
+        padding: 0.9rem 1rem;
+        vertical-align: middle;
+        border-bottom: 1px solid #f3f4f6;
+    }
+
+    .table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+.table-striped > tbody > tr:nth-of-type(odd) > * {
+    --bs-table-bg-type: #fcfcfd;
+}
+
+.table tbody tr:hover {
+    background-color: var(--brand-soft);
+}
+
+.form-control,
+.form-select {
+    border-radius: var(--radius-sm);
+    border: 1px solid #d1d5db;
+    padding: 0.6rem 0.85rem;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: var(--brand-primary);
+        box-shadow: 0 0 0 0.2rem rgba(200, 42, 84, 0.18);
+    }
+
+.form-group label,
+.form-label {
+    font-weight: 600;
+    color: var(--text-main);
+    margin-bottom: 0.35rem;
+}
+
+dl.row {
+    background-color: var(--card-bg);
+    padding: 1.5rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-light);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+}
+
+    dl.row dt {
+        color: var(--text-muted);
+        font-weight: 600;
+        padding-top: 0.4rem;
+        padding-bottom: 0.4rem;
+    }
+
+    dl.row dd {
+        padding-top: 0.4rem;
+        padding-bottom: 0.4rem;
+    }
+
+.pagination .page-link {
+    color: var(--brand-primary);
+    border-radius: var(--radius-sm);
+    margin: 0 3px;
+    border: 1px solid var(--border-light);
+    font-weight: 600;
+}
+
+    .pagination .page-link:hover {
+        background-color: var(--brand-soft);
+        color: var(--brand-primary-hover);
+        border-color: var(--brand-primary);
+    }
+
+.pagination .page-item.active .page-link {
+    background-color: var(--brand-primary);
+    border-color: var(--brand-primary);
     color: #ffffff;
-    border: 0px;
 }
 
-    .btn-success:hover {
-        background-color: #059669;
-        color: #ffffff;
+.badge {
+    border-radius: 6px;
+    font-weight: 600;
+    padding: 0.4em 0.65em;
+}
+
+.footer {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 60px;
+    line-height: 60px;
+    background-color: var(--card-bg);
+    border-top: 1px solid var(--border-light);
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+@media (max-width: 768px) {
+    .table {
+        font-size: 0.9rem;
     }
 
-
-form[action="/TourExperiences"] {
-    background-color: #ffffff;
-    padding: 20px;
-    border-radius: 10px;
-    border-left-width: 5px;
-    border-left-style: solid;
-    border-left-color: #c82a54;
-    margin-bottom: 30px;
-}
-
-.form-control {
-    border-radius: 5px;
-    border: 1px solid #ced4da;
-    padding: 10px;
-    background-color: #fdfdfd;
-    margin-bottom: 15px;
-}
-
-    .form-control:focus {
-        border-color: #c82a54;
+    .navbar-brand {
+        font-size: 1.2rem;
     }
+}

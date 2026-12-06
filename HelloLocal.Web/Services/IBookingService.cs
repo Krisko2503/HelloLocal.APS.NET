@@ -1,7 +1,6 @@
-﻿namespace Helusing System.Collections.Generic;
-using global::HelloLocal.Web.Models;
-using HelloLocal.Web.Models;
+﻿using System.Collections.Generic;
 using System.Threading.Tasks;
+using HelloLocal.Web.Models;
 
 namespace HelloLocal.Web.Services
 {
