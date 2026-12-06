@@ -2,14 +2,14 @@
     ViewData["Title"] = "Admin Dashboard";
 }
 
-<h2 style="color: #c82a54; font-weight: 800;" class="mb-4">Admin Dashboard</h2>
+<h2 class="brand-text mb-4">Admin Dashboard</h2>
 
 <div class="row g-4">
     <div class="col-md-3">
         <div class="card shadow-sm border-0">
             <div class="card-body text-center">
                 <h5 class="card-title text-muted">Local Guides</h5>
-                <p class="display-5 fw-bold" style="color: #c82a54;">@ViewBag.GuidesCount</p>
+                <p class="display-5 fw-bold brand-text">@ViewBag.GuidesCount</p>
                 <a asp-area="" asp-controller="LocalGuides" asp-action="Index" class="btn btn-sm btn-outline-dark">Manage</a>
             </div>
         </div>
@@ -19,7 +19,7 @@
         <div class="card shadow-sm border-0">
             <div class="card-body text-center">
                 <h5 class="card-title text-muted">Experiences</h5>
-                <p class="display-5 fw-bold" style="color: #c82a54;">@ViewBag.ExperiencesCount</p>
+                <p class="display-5 fw-bold brand-text">@ViewBag.ExperiencesCount</p>
                 <a asp-area="" asp-controller="TourExperiences" asp-action="Index" class="btn btn-sm btn-outline-dark">Manage</a>
             </div>
         </div>
@@ -29,7 +29,7 @@
         <div class="card shadow-sm border-0">
             <div class="card-body text-center">
                 <h5 class="card-title text-muted">Bookings</h5>
-                <p class="display-5 fw-bold" style="color: #c82a54;">@ViewBag.BookingsCount</p>
+                <p class="display-5 fw-bold brand-text">@ViewBag.BookingsCount</p>
                 <a asp-area="" asp-controller="Bookings" asp-action="Index" class="btn btn-sm btn-outline-dark">Manage</a>
             </div>
         </div>
@@ -39,7 +39,7 @@
         <div class="card shadow-sm border-0">
             <div class="card-body text-center">
                 <h5 class="card-title text-muted">Categories</h5>
-                <p class="display-5 fw-bold" style="color: #c82a54;">@ViewBag.CategoriesCount</p>
+                <p class="display-5 fw-bold brand-text">@ViewBag.CategoriesCount</p>
                 <a asp-area="" asp-controller="Categories" asp-action="Index" class="btn btn-sm btn-outline-dark">Manage</a>
             </div>
         </div>

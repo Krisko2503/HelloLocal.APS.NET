@@ -4,36 +4,36 @@
     ViewData["Title"] = "Edit Experience";
 }
 
-<h2 style="color: #c82a54; font-weight: 800;">Edit Experience</h2>
+<h2 class="brand-text">Edit Experience</h2>
 <hr />
 <div class="row">
-    <div class="col-md-5">
+    <div class="col-md-6">
         <form asp-action="Edit">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
             <input type="hidden" asp-for="Id" />
 
             <div class="form-group mb-3">
-                <label asp-for="Title" class="control-label" style="font-weight: bold;"></label>
+                <label asp-for="Title" class="form-label"></label>
                 <input asp-for="Title" class="form-control" />
                 <span asp-validation-for="Title" class="text-danger"></span>
             </div>
 
             <div class="form-group mb-3">
-                <label asp-for="Price" class="control-label" style="font-weight: bold;"></label>
+                <label asp-for="Price" class="form-label"></label>
                 <input asp-for="Price" class="form-control" type="number" step="0.01" />
                 <span asp-validation-for="Price" class="text-danger"></span>
             </div>
 
             <div class="form-group mb-4">
-                <label asp-for="Description" class="control-label" style="font-weight: bold;"></label>
+                <label asp-for="Description" class="form-label"></label>
                 <textarea asp-for="Description" class="form-control" rows="4"></textarea>
                 <span asp-validation-for="Description" class="text-danger"></span>
             </div>
 
             <div class="form-group mb-4">
-                <label asp-for="LocalGuideId" class="control-label" style="font-weight: bold;">Guide</label>
-                <select asp-for="LocalGuideId" class="form-control" asp-items="ViewBag.LocalGuides">
+                <label asp-for="LocalGuideId" class="form-label">Guide</label>
+                <select asp-for="LocalGuideId" class="form-select" asp-items="ViewBag.LocalGuides">
                     <option value="">-- Choose a guide --</option>
                 </select>
                 <small class="text-muted">Choose a guide for this experience.</small>
@@ -41,8 +41,8 @@
             </div>
 
             <div class="form-group">
-                <input type="submit" value="Save Changes" class="btn btn-primary" style="background-color: #f59e0b; border: none; font-weight: bold; color: white;" />
-                <a asp-action="Index" class="btn btn-link" style="color: #c82a54; text-decoration: none; font-weight: bold;">Back to List</a>
+                <input type="submit" value="Save Changes" class="btn btn-brand" />
+                <a asp-action="Index" class="btn btn-outline-dark ms-2">Back to List</a>
             </div>
         </form>
     </div>

@@ -4,13 +4,14 @@
     ViewData["Title"] = "Index";
 }
 
-<h1>Bookings</h1>
+<h1 class="brand-text">Bookings</h1>
 @if (User.IsInRole("Admin"))
 {
     <p>
-        <a asp-action="Create">Create New</a>
+        <a asp-action="Create" class="btn btn-brand">Create New</a>
     </p>
 }
+<div class="table-responsive">
 <table class="table">
     <thead>
         <tr>
@@ -45,15 +46,16 @@
                 @Html.DisplayFor(model => item.Experience.Title)
             </td>
                 <td>
-                    <a asp-action="Details" asp-route-id="@item.Id" style="color: #10b981; font-weight: bold; text-decoration: none; margin-right: 10px;">Details</a>
+                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-brand me-2">Details</a>
 
                     @if (User.IsInRole("Admin"))
                     {
-                        <a asp-action="Edit" asp-route-id="@item.Id" style="color: #f59e0b; font-weight: bold; text-decoration: none; margin-right: 10px;">Edit</a>
-                        <a asp-action="Delete" asp-route-id="@item.Id" style="color: #c82a54; font-weight: bold; text-decoration: none;">Delete</a>
+                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-dark me-2">Edit</a>
+                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-danger">Delete</a>
                     }
                 </td>
         </tr>
 }
     </tbody>
 </table>
+</div>

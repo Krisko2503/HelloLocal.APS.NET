@@ -4,43 +4,43 @@
     ViewData["Title"] = "Edit";
 }
 
-<h1>Edit</h1>
+<h1 class="brand-text">Edit Guide</h1>
 
 <h4>LocalGuide</h4>
 <hr />
 <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-6">
         <form asp-action="Edit">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
             <input type="hidden" asp-for="Id" />
 
             <div class="form-group mb-3">
-                <label asp-for="Name" class="control-label"></label>
+                <label asp-for="Name" class="form-label"></label>
                 <input asp-for="Name" class="form-control" />
                 <span asp-validation-for="Name" class="text-danger"></span>
             </div>
 
             <div class="form-group mb-3">
-                <label asp-for="City" class="control-label"></label>
+                <label asp-for="City" class="form-label"></label>
                 <input asp-for="City" class="form-control" />
                 <span asp-validation-for="City" class="text-danger"></span>
             </div>
 
             <div class="form-group mb-3">
-                <label asp-for="Bio" class="control-label"></label>
-                <input asp-for="Bio" class="form-control" />
+                <label asp-for="Bio" class="form-label"></label>
+                <textarea asp-for="Bio" class="form-control" rows="3"></textarea>
                 <span asp-validation-for="Bio" class="text-danger"></span>
             </div>
 
             <div class="form-group mb-4">
-                <label asp-for="HourlyRate" class="control-label" style="font-weight: bold;"></label>
+                <label asp-for="HourlyRate" class="form-label"></label>
                 <input asp-for="HourlyRate" class="form-control" type="number" step="1" asp-format="{0:0}" />
                 <small class="text-muted">Please enter a whole number (e.g., 25).</small>
                 <span asp-validation-for="HourlyRate" class="text-danger"></span>
             </div>
 
             <div class="form-group mt-4">
-                <input type="submit" value="Save" class="btn btn-success" />
+                <input type="submit" value="Save" class="btn btn-brand" />
                 <a asp-action="Index" class="btn btn-outline-dark ms-2">Back to List</a>
             </div>
         </form>
