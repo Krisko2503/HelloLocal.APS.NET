@@ -1,123 +1,75 @@
+# Hello Local
 
-# HelloLocal.APS.NET
+**Hello Local** is an ASP.NET Core MVC web application that connects travelers with verified local buddies and guides for authentic city experiences—coffee meetups, hidden spots, photography walks, local food, and nightlife.
 
-HelloLocal.APS.NET is a web application built with ASP.NET Core and C#, featuring separate interfaces for administrators and regular users.
+---
 
-The application uses ASP.NET Core Identity for authentication and authorization, allowing users to sign in and access functionality based on their roles.
+## Core Features
 
-## Features
+### Public & Authenticated Users
+* **Local Guides Directory:** Browse verified local guides with their city, bio, and hourly rate.
+* **Tour Experiences:** Explore curated experiences with search, maximum price filtering, category filtering, and pagination.
+* **Bookings:** Authenticated users can create, view, edit, and manage bookings for specific dates.
+* **Categories:** Organized browsing of experiences by category.
+* **Ratings & Reviews:** Authenticated users can leave ratings (1–5) and comments on experiences and delete their own reviews.
 
-- **User Interface** — Interface for regular users.
-- **Admin Interface** — Separate interface for administrators.
-- **Authentication** — Secure user authentication using ASP.NET Core Identity.
-- **Role-Based Authorization** — Different access permissions for Admin and User roles.
-- **Database Management** — Database migrations and updates using Entity Framework Core.
-- **Test Accounts** — Predefined accounts for testing both interfaces.
+### Administration (`Admin` Role)
+* **Dedicated MVC Admin Area (`/Admin/Dashboard`):** Restricted to administrators via `[Area("Admin")]` and `[Authorize(Roles = "Admin")]`.
+* **Platform Overview:** Real-time counts for Local Guides, Tour Experiences, Bookings, and Categories with quick management links.
+* **Full CRUD & Moderation:** Manage categories, guides, experiences, bookings, and moderate user reviews.
 
-## Technologies
+### UI/UX & Error Handling
+* **Cohesive Brand Theme:** Unified Bootstrap 5 layout with a custom `#c82a54` brand theme defined in `wwwroot/css/site.css`.
+* **Reusable Partial Views:** Modular UI components (`_TourCardPartial`, `_PaginationPartial`, `_LoginPartial`).
+* **Custom Error Pages:** Branded `404 Not Found` and `500 Internal Server Error` views.
 
-- **C#** — Main programming language.
-- **ASP.NET Core** — Web application framework.
-- **ASP.NET Core Identity** — Authentication, user management, and role-based authorization.
-- **Entity Framework Core** — Object-relational mapping (ORM) and database migrations.
-- **SQL Server** — Database management.
-- **Git & GitHub** — Version control and source code hosting.
+---
 
-## Installation and Setup
+## Architecture & Tech Stack
 
-### 1. Clone the Repository
+* **Framework:** ASP.NET Core MVC (.NET)
+* **ORM & Database:** Entity Framework Core (Code-First Migrations) with Microsoft SQL Server
+* **Authentication & Authorization:** ASP.NET Core Identity with seeded `Admin` and `User` roles
+* **Service Layer (Dependency Injection):**
+  * `ICategoryService` / `CategoryService`
+  * `ILocalGuideService` / `LocalGuideService`
+  * `ITourExperienceService` / `TourExperienceService`
+  * `IBookingService` / `BookingService`
+  * `IReviewService` / `ReviewService`
+* **Automated Testing:** xUnit test suite (`HelloLocal.Tests`) using EF Core InMemory database
 
-Clone the repository to your local machine:
+---
 
-```bash
-git clone https://github.com/Krisko2503/HelloLocal.APS.NET.git
-```
+## Database Schema
 
-### 2. Navigate to the Project Directory
+The application uses 5 core domain entities alongside ASP.NET Core Identity tables:
+1. **`LocalGuide`** – Guide profile details (name, city, bio, hourly rate).
+2. **`Category`** – Experience categories.
+3. **`TourExperience`** – Offerings linked to a `LocalGuide` and `Category`, with a collection of `Review` items.
+4. **`Booking`** – Reservations linked to a `TourExperience`.
+5. **`Review`** – User ratings and comments linked to a `TourExperience` and `IdentityUser`.
 
-Open a terminal and navigate to the cloned repository:
+---
 
-```bash
-cd HelloLocal.APS.NET
-```
+## Default Seeded Accounts
 
-### 3. Update the Database
+On startup, `Program.cs` and `DataSeeder.cs` automatically seed the required roles and default accounts:
 
-Open the solution in Visual Studio.
+| Role  | Email                 | Password    |
+|-------|-----------------------|-------------|
+| Admin | `admin@hellolocal.bg` | `Admin123!` |
+| User  | `user@hellolocal.bg`  | `User123!`  |
 
-Open **Tools → NuGet Package Manager → Package Manager Console** and execute:
+---
 
-```powershell
-Update-Database
-```
+## Getting Started
 
-This command applies the Entity Framework Core migrations and updates the database.
+### Prerequisites
+* .NET SDK (8.0 or later)
+* Microsoft SQL Server / SQL Server LocalDB
 
-Make sure your database connection string is configured correctly before running the command.
-
-### 4. Run the Project
-
-Run the project from Visual Studio by pressing **F5** or clicking the **Start** button.
-
-Alternatively, if the project is configured for command-line execution, run:
-
-```bash
-dotnet run
-```
-
-Open the local URL displayed in the console or browser to access the application.
-
-## Test Accounts
-
-Use the following predefined accounts to test both interfaces.
-
-### User Account
-
-| Field | Value |
-|---|---|
-| Email | `user@hellolocal.bg` |
-| Password | `User123!` |
-| Role | User |
-
-### Admin Account
-
-| Field | Value |
-|---|---|
-| Email | `admin@hellolocal.bg` |
-| Password | `Admin123!` |
-| Role | Admin |
-
-### Testing the Application
-
-1. Start the application.
-2. Navigate to the login page.
-3. Sign in using the User account to test the regular user interface.
-4. Log out.
-5. Sign in using the Admin account to test the administrative interface.
-6. Explore the functionality and permissions available to each role.
-
-**Note:** The test accounts must exist in the application's database. If they are not created automatically, configure the appropriate user and role seeding before testing.
-
-## Database Configuration
-
-Before running database migrations, verify that the database connection string in `appsettings.json` or the relevant configuration source points to the correct database server.
-
-If the database has not been created or updated, execute `Update-Database` from the Visual Studio Package Manager Console.
-
-## Authentication and Authorization
-
-The application uses **ASP.NET Core Identity** to manage user accounts and authentication.
-
-Identity supports user sign-in, account management, and integration with role-based authorization. The Admin and User roles allow the application to distinguish between administrative functionality and regular user functionality.
-
-
-## Author
-
-**Krisko2503**
-
-GitHub: [@Krisko2503](https://github.com/Krisko2503)
-
-## Repository
-
-[HelloLocal.APS.NET](https://github.com/Krisko2503/HelloLocal.APS.NET)
-
+### Installation & Run
+1. **Clone the repository:**
+   ```bash
+   git clone <repository-url>
+   cd HelloLocal
