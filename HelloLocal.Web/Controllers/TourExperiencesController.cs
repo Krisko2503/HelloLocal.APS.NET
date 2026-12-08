@@ -1,41 +1,51 @@
+using System.Security.Claims;
+using HelloLocal.Web.Models;
+using HelloLocal.Web.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
-using HelloLocal.Web.Models;
-using HelloLocal.Web.Data;
-using Microsoft.AspNetCore.Authorization;
-using System;
-using System.Linq;
-using System.Threading.Tasks;
 
 public class TourExperiencesController : Controller
 {
-    private readonly ApplicationDbContext _context;
+    private const int PageSize = 6;
+    private readonly ITourExperienceService experienceService;
+    private readonly ILocalGuideService guideService;
+    private readonly ICategoryService categoryService;
+    private readonly IReviewService reviewService;
 
-    public TourExperiencesController(ApplicationDbContext context)
+    public TourExperiencesController(
+        ITourExperienceService experienceService,
+        ILocalGuideService guideService,
+        ICategoryService categoryService,
+        IReviewService reviewService)
     {
-        _context = context;
+        this.experienceService = experienceService;
+        this.guideService = guideService;
+        this.categoryService = categoryService;
+        this.reviewService = reviewService;
     }
 
-    // GET: TOUREXPERIENCES
-    public async Task<IActionResult> Index(string search_word, decimal? max_money)
+    public async Task<IActionResult> Index(string? searchTerm, decimal? maxPrice, int? categoryId, int page = 1)
     {
-        var the_tours_list = from t in _context.TourExperiences select t;
+        page = Math.Max(1, page);
+        var totalCount = await experienceService.GetTotalCountAsync(searchTerm, maxPrice, categoryId);
+        var totalPages = Math.Max(1, (int)Math.Ceiling(totalCount / (double)PageSize));
+        page = Math.Min(page, totalPages);
 
-        if (!String.IsNullOrEmpty(search_word))
-        {
-            the_tours_list = the_tours_list.Where(s => s.Title.Contains(search_word) || s.Description.Contains(search_word));
-        }
+        var experiences = await experienceService.GetAllAsync(searchTerm, maxPrice, categoryId, page, PageSize);
+        var categories = await categoryService.GetAllAsync();
 
-        if (max_money.HasValue)
-        {
-            the_tours_list = the_tours_list.Where(t => t.Price <= max_money.Value);
-        }
+        ViewBag.Categories = new SelectList(categories, "Id", "Name", categoryId);
+        ViewBag.CurrentPage = page;
+        ViewBag.TotalPages = totalPages;
+        ViewBag.SearchTerm = searchTerm;
+        ViewBag.MaxPrice = maxPrice;
+        ViewBag.CategoryId = categoryId;
 
-        return View(await the_tours_list.ToListAsync());
+        return View(experiences);
     }
 
-    // GET: TOUREXPERIENCES/Details/5
     public async Task<IActionResult> Details(int? id)
     {
         if (id == null)
@@ -43,22 +53,23 @@ public class TourExperiencesController : Controller
             return NotFound();
         }
 
-        var tourexperience = await _context.TourExperiences
-            .Include(t => t.Guide)
-            .FirstOrDefaultAsync(m => m.Id == id);
-        if (tourexperience == null)
+        var experience = await experienceService.GetByIdAsync(id.Value);
+        if (experience == null)
         {
             return NotFound();
         }
 
-        return View(tourexperience);
+        experience.Guide = await guideService.GetByIdAsync(experience.LocalGuideId);
+        ViewBag.Reviews = await reviewService.GetByExperienceIdAsync(id.Value);
+        ViewBag.CurrentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        return View(experience);
     }
 
     // GET: TOUREXPERIENCES/Create
     [Authorize(Roles = "Admin")]
-    public IActionResult Create()
+    public async Task<IActionResult> Create()
     {
-        ViewBag.LocalGuides = new SelectList(_context.LocalGuides, "Id", "Name");
+        await PopulateLocalGuidesAsync();
         return View();
     }
 
@@ -68,19 +79,20 @@ public class TourExperiencesController : Controller
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> Create([Bind("Id,Title,Description,Price,LocalGuideId")] TourExperience tourexperience)
+    public async Task<IActionResult> Create([Bind("Id,Title,Description,Price,LocalGuideId,CategoryId")] TourExperience experience)
     {
         ModelState.Remove("Guide");
+        ModelState.Remove("Category");
+        ModelState.Remove("Reviews");
 
         if (ModelState.IsValid)
         {
-            _context.Add(tourexperience);
-            await _context.SaveChangesAsync();
+            await experienceService.CreateAsync(experience);
             return RedirectToAction(nameof(Index));
         }
 
-        ViewBag.LocalGuides = new SelectList(_context.LocalGuides, "Id", "Name", tourexperience.LocalGuideId);
-        return View(tourexperience);
+        await PopulateLocalGuidesAsync(experience.LocalGuideId);
+        return View(experience);
     }
 
     // GET: TOUREXPERIENCES/Edit/5
@@ -92,14 +104,14 @@ public class TourExperiencesController : Controller
             return NotFound();
         }
 
-        var tourexperience = await _context.TourExperiences.FindAsync(id);
-        if (tourexperience == null)
+        var experience = await experienceService.GetByIdAsync(id.Value);
+        if (experience == null)
         {
             return NotFound();
         }
 
-        ViewBag.LocalGuides = new SelectList(_context.LocalGuides, "Id", "Name", tourexperience.LocalGuideId);
-        return View(tourexperience);
+        await PopulateLocalGuidesAsync(experience.LocalGuideId);
+        return View(experience);
     }
 
     // POST: TOUREXPERIENCES/Edit/5
@@ -108,38 +120,38 @@ public class TourExperiencesController : Controller
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> Edit(int? id, [Bind("Id,Title,Description,Price,LocalGuideId")] TourExperience tourexperience)
+    public async Task<IActionResult> Edit(int id, [Bind("Id,Title,Description,Price,LocalGuideId,CategoryId")] TourExperience experience)
     {
-        if (id != tourexperience.Id)
+        if (id != experience.Id)
         {
             return NotFound();
         }
 
         ModelState.Remove("Guide");
+        ModelState.Remove("Category");
+        ModelState.Remove("Reviews");
 
         if (ModelState.IsValid)
         {
             try
             {
-                _context.Update(tourexperience);
-                await _context.SaveChangesAsync();
+                await experienceService.UpdateAsync(experience);
             }
             catch (DbUpdateConcurrencyException)
             {
-                if (!TourExperienceExists(tourexperience.Id))
+                if (!await experienceService.ExistsAsync(experience.Id))
                 {
                     return NotFound();
                 }
-                else
-                {
-                    throw;
-                }
+
+                throw;
             }
+
             return RedirectToAction(nameof(Index));
         }
 
-        ViewBag.LocalGuides = new SelectList(_context.LocalGuides, "Id", "Name", tourexperience.LocalGuideId);
-        return View(tourexperience);
+        await PopulateLocalGuidesAsync(experience.LocalGuideId);
+        return View(experience);
     }
 
     // GET: TOUREXPERIENCES/Delete/5
@@ -151,14 +163,13 @@ public class TourExperiencesController : Controller
             return NotFound();
         }
 
-        var tourexperience = await _context.TourExperiences
-            .FirstOrDefaultAsync(m => m.Id == id);
-        if (tourexperience == null)
+        var experience = await experienceService.GetByIdAsync(id.Value);
+        if (experience == null)
         {
             return NotFound();
         }
 
-        return View(tourexperience);
+        return View(experience);
     }
 
     // POST: TOUREXPERIENCES/Delete/5
@@ -167,18 +178,18 @@ public class TourExperiencesController : Controller
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> DeleteConfirmed(int? id)
     {
-        var tourexperience = await _context.TourExperiences.FindAsync(id);
-        if (tourexperience != null)
+        if (id == null || !await experienceService.ExistsAsync(id.Value))
         {
-            _context.TourExperiences.Remove(tourexperience);
+            return NotFound();
         }
 
-        await _context.SaveChangesAsync();
+        await experienceService.DeleteAsync(id.Value);
         return RedirectToAction(nameof(Index));
     }
 
-    private bool TourExperienceExists(int? id)
+    private async Task PopulateLocalGuidesAsync(int? selectedGuideId = null)
     {
-        return _context.TourExperiences.Any(e => e.Id == id);
+        var guides = await guideService.GetAllAsync();
+        ViewBag.LocalGuides = new SelectList(guides, "Id", "Name", selectedGuideId);
     }
 }

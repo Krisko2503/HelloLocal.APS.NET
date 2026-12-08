@@ -1,23 +1,22 @@
-
+using HelloLocal.Web.Models;
+using HelloLocal.Web.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using HelloLocal.Web.Models;
-using HelloLocal.Web.Data;
-using Microsoft.AspNetCore.Authorization;
 
 public class LocalGuidesController : Controller
 {
-    private readonly ApplicationDbContext _context;
+    private readonly ILocalGuideService guideService;
 
-    public LocalGuidesController(ApplicationDbContext context)
+    public LocalGuidesController(ILocalGuideService guideService)
     {
-        _context = context;
+        this.guideService = guideService;
     }
 
     // GET: LOCALGUIDES
     public async Task<IActionResult> Index()    
     {
-        return View(await _context.LocalGuides.ToListAsync());
+        return View(await guideService.GetAllAsync());
     }
 
     // GET: LOCALGUIDES/Details/5
@@ -28,15 +27,13 @@ public class LocalGuidesController : Controller
             return NotFound();
         }
 
-        var localguide = await _context.LocalGuides
-            .Include(g => g.Experiences)
-            .FirstOrDefaultAsync(m => m.Id == id);
-        if (localguide == null)
+        var localGuide = await guideService.GetByIdAsync(id.Value);
+        if (localGuide == null)
         {
             return NotFound();
         }
 
-        return View(localguide);
+        return View(localGuide);
     }
 
     // GET: LOCALGUIDES/Create
@@ -58,8 +55,7 @@ public class LocalGuidesController : Controller
 
         if (ModelState.IsValid)
         {
-            _context.Add(localGuide);
-            await _context.SaveChangesAsync();
+            await guideService.CreateAsync(localGuide);
             return RedirectToAction(nameof(Index));
         }
         return View(localGuide);
@@ -73,12 +69,13 @@ public class LocalGuidesController : Controller
             return NotFound();
         }
 
-        var localguide = await _context.LocalGuides.FindAsync(id);
-        if (localguide == null)
+        var localGuide = await guideService.GetByIdAsync(id.Value);
+        if (localGuide == null)
         {
             return NotFound();
         }
-        return View(localguide);
+
+        return View(localGuide);
     }
 
     // POST: LOCALGUIDES/Edit/5
@@ -101,16 +98,21 @@ public class LocalGuidesController : Controller
         {
             try
             {
-                _context.Update(localGuide);
-                await _context.SaveChangesAsync();
+                await guideService.UpdateAsync(localGuide);
             }
             catch (DbUpdateConcurrencyException)
             {
-                if (!LocalGuideExists(localGuide.Id)) return NotFound();
-                else throw;
+                if (!await guideService.ExistsAsync(localGuide.Id))
+                {
+                    return NotFound();
+                }
+
+                throw;
             }
+
             return RedirectToAction(nameof(Index));
         }
+
         return View(localGuide);
     }
 
@@ -123,14 +125,13 @@ public class LocalGuidesController : Controller
             return NotFound();
         }
 
-        var localguide = await _context.LocalGuides
-            .FirstOrDefaultAsync(m => m.Id == id);
-        if (localguide == null)
+        var localGuide = await guideService.GetByIdAsync(id.Value);
+        if (localGuide == null)
         {
             return NotFound();
         }
 
-        return View(localguide);
+        return View(localGuide);
     }
 
     // POST: LOCALGUIDES/Delete/5
@@ -139,18 +140,12 @@ public class LocalGuidesController : Controller
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> DeleteConfirmed(int? id)
     {
-        var localguide = await _context.LocalGuides.FindAsync(id);
-        if (localguide != null)
+        if (id == null || !await guideService.ExistsAsync(id.Value))
         {
-            _context.LocalGuides.Remove(localguide);
+            return NotFound();
         }
 
-        await _context.SaveChangesAsync();
+        await guideService.DeleteAsync(id.Value);
         return RedirectToAction(nameof(Index));
-    }
-
-    private bool LocalGuideExists(int? id)
-    {
-        return _context.LocalGuides.Any(e => e.Id == id);
     }
 }

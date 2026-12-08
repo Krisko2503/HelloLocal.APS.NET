@@ -16,15 +16,23 @@
 <form asp-controller="TourExperiences" asp-action="Index" method="get" class="card p-3 mb-4">
     <div class="row g-3 align-items-end">
         <div class="col-md-5">
-            <label class="form-label" for="search_word">Find Experience</label>
-            <input id="search_word" type="text" name="search_word" placeholder="Type a keyword..." class="form-control" />
+            <label class="form-label" for="searchTerm">Find Experience</label>
+            <input id="searchTerm" type="text" name="searchTerm" value="@ViewBag.SearchTerm" placeholder="Type a keyword..." class="form-control" />
         </div>
 
         <div class="col-md-3">
-            <label class="form-label" for="max_money">Max Price</label>
-            <input id="max_money" type="number" name="max_money" placeholder="$" class="form-control" />
+            <label class="form-label" for="maxPrice">Max Price</label>
+            <input id="maxPrice" type="number" name="maxPrice" value="@ViewBag.MaxPrice" placeholder="$" class="form-control" step="0.01" />
         </div>
-        <div class="col-md-4 d-flex gap-2">
+
+        <div class="col-md-4">
+            <label class="form-label" for="categoryId">Category</label>
+            <select id="categoryId" name="categoryId" asp-items="ViewBag.Categories" class="form-select">
+                <option value="">All categories</option>
+            </select>
+        </div>
+
+        <div class="col-12 d-flex gap-2">
             <button type="submit" class="btn btn-brand submit_search_btn">Search</button>
             <a asp-action="Index" class="btn btn-outline-dark clear_filters_btn">Clear</a>
         </div>
@@ -35,30 +43,10 @@
 
         @foreach (var item in Model)
         {
-            <div class="col-md-4">
-                <div class="card h-100 p-3 tour-card single_tour_card_item">
-
-                    <h3 class="tour_title_heading">@item.Title</h3>
-                    <h4 class="price_tag_green brand-text fw-bold">$@item.Price</h4>
-
-                    <p class="tour_desc_paragraph text-muted mt-2 flex-grow-1">@item.Description</p>
-
-                    <div class="buttons_container_bottom border-top pt-3 d-flex justify-content-center gap-2 flex-wrap">
-                        @if (User.IsInRole("Admin"))
-                        {
-                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-secondary the_edit_btn">Edit</a>
-                        }
-
-                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-brand the_details_btn">View</a>
-
-                        @if (User.IsInRole("Admin"))
-                        {
-                            <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-danger the_delete_btn">Drop</a>
-                        }
-                    </div>
-                </div>
-            </div>
+            @await Html.PartialAsync("_TourCardPartial", item)
         }
 
     </div>
 </div>
+
+@await Html.PartialAsync("_PaginationPartial", (CurrentPage: (int)ViewBag.CurrentPage, TotalPages: (int)ViewBag.TotalPages, SearchTerm: (string?)ViewBag.SearchTerm, MaxPrice: (decimal?)ViewBag.MaxPrice, CategoryId: (int?)ViewBag.CategoryId))

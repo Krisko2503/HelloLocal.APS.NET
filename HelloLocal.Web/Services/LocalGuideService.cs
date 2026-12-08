@@ -22,7 +22,9 @@ namespace HelloLocal.Web.Services
 
         public async Task<LocalGuide?> GetByIdAsync(int id)
         {
-            return await context.LocalGuides.FindAsync(id);
+            return await context.LocalGuides
+                .Include(g => g.Experiences)
+                .FirstOrDefaultAsync(g => g.Id == id);
         }
 
         public async Task CreateAsync(LocalGuide guide)

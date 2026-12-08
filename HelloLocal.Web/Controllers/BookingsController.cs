@@ -1,24 +1,24 @@
-using HelloLocal.Web.Data;
 using HelloLocal.Web.Models;
+using HelloLocal.Web.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
-using System.Linq;
-using System.Threading.Tasks;
 
 public class BookingsController : Controller
 {
-    private readonly ApplicationDbContext _context;
+    private readonly IBookingService bookingService;
+    private readonly ITourExperienceService experienceService;
 
-    public BookingsController(ApplicationDbContext context)
+    public BookingsController(IBookingService bookingService, ITourExperienceService experienceService)
     {
-        _context = context;
+        this.bookingService = bookingService;
+        this.experienceService = experienceService;
     }
 
     // GET: BOOKINGS
     public async Task<IActionResult> Index()
     {
-        return View(await _context.Bookings.Include(b => b.Experience).ToListAsync());
+        return View(await bookingService.GetAllAsync());
     }
 
     // GET: BOOKINGS/Details/5
@@ -29,10 +29,7 @@ public class BookingsController : Controller
             return NotFound();
         }
 
-        var booking = await _context.Bookings
-            .Include(b => b.Experience)
-            .FirstOrDefaultAsync(m => m.Id == id);
-
+        var booking = await bookingService.GetByIdAsync(id.Value);
         if (booking == null)
         {
             return NotFound();
@@ -42,9 +39,9 @@ public class BookingsController : Controller
     }
 
     // GET: BOOKINGS/Create
-    public IActionResult Create()
+    public async Task<IActionResult> Create()
     {
-        ViewBag.Experiences = new SelectList(_context.TourExperiences, "Id", "Title");
+        await PopulateExperiencesAsync();
         return View();
     }
 
@@ -59,12 +56,11 @@ public class BookingsController : Controller
 
         if (ModelState.IsValid)
         {
-            _context.Add(booking);
-            await _context.SaveChangesAsync();
+            await bookingService.CreateAsync(booking);
             return RedirectToAction(nameof(Index));
         }
 
-        ViewBag.Experiences = new SelectList(_context.TourExperiences, "Id", "Title", booking.TourExperienceId);
+        await PopulateExperiencesAsync(booking.TourExperienceId);
         return View(booking);
     }
 
@@ -76,13 +72,13 @@ public class BookingsController : Controller
             return NotFound();
         }
 
-        var booking = await _context.Bookings.FindAsync(id);
+        var booking = await bookingService.GetByIdAsync(id.Value);
         if (booking == null)
         {
             return NotFound();
         }
 
-        ViewBag.Experiences = new SelectList(_context.TourExperiences, "Id", "Title", booking.TourExperienceId);
+        await PopulateExperiencesAsync(booking.TourExperienceId);
         return View(booking);
     }
 
@@ -91,7 +87,7 @@ public class BookingsController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? id, [Bind("Id,TouristName,BookingDate,TourExperienceId")] Booking booking)
+    public async Task<IActionResult> Edit(int id, [Bind("Id,TouristName,BookingDate,TourExperienceId")] Booking booking)
     {
         if (id != booking.Id)
         {
@@ -104,24 +100,22 @@ public class BookingsController : Controller
         {
             try
             {
-                _context.Update(booking);
-                await _context.SaveChangesAsync();
+                await bookingService.UpdateAsync(booking);
             }
             catch (DbUpdateConcurrencyException)
             {
-                if (!BookingExists(booking.Id))
+                if (!await bookingService.ExistsAsync(booking.Id))
                 {
                     return NotFound();
                 }
-                else
-                {
-                    throw;
-                }
+
+                throw;
             }
+
             return RedirectToAction(nameof(Index));
         }
 
-        ViewBag.Experiences = new SelectList(_context.TourExperiences, "Id", "Title", booking.TourExperienceId);
+        await PopulateExperiencesAsync(booking.TourExperienceId);
         return View(booking);
     }
 
@@ -133,10 +127,7 @@ public class BookingsController : Controller
             return NotFound();
         }
 
-        var booking = await _context.Bookings
-            .Include(b => b.Experience)
-            .FirstOrDefaultAsync(m => m.Id == id);
-
+        var booking = await bookingService.GetByIdAsync(id.Value);
         if (booking == null)
         {
             return NotFound();
@@ -150,18 +141,18 @@ public class BookingsController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int? id)
     {
-        var booking = await _context.Bookings.FindAsync(id);
-        if (booking != null)
+        if (id == null || !await bookingService.ExistsAsync(id.Value))
         {
-            _context.Bookings.Remove(booking);
+            return NotFound();
         }
 
-        await _context.SaveChangesAsync();
+        await bookingService.DeleteAsync(id.Value);
         return RedirectToAction(nameof(Index));
     }
 
-    private bool BookingExists(int? id)
+    private async Task PopulateExperiencesAsync(int? selectedExperienceId = null)
     {
-        return _context.Bookings.Any(e => e.Id == id);
+        var experiences = await experienceService.GetAllAsync(page: 1, pageSize: int.MaxValue);
+        ViewBag.Experiences = new SelectList(experiences, "Id", "Title", selectedExperienceId);
     }
 }
